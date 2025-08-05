@@ -1,0 +1,152 @@
+/*
+ * Filename: Gomoku.java
+ * Name: Usama Ikram
+ * Class: IT114105-1A
+ * SN: 240338484
+ * Description: This program features a console-based Gomoku game, commonly referred to as "Four in a Row."
+   In this game, two players take turns placing their pieces on a 10x10 grid.
+   The objective is to be the first player to connect four pieces in a row—either horizontally,
+   vertically, or diagonally—to win the game.
+ */
+
+import java.util.Scanner;
+
+public class Gomoku {
+    // Constants for the game
+    static final int SIZE = 10; // Size of the board
+    static final int WINNING_COUNT = 4; 
+    static final int EMPTY = 0; 
+    static final int PLAYER1 = 1; 
+    static final int PLAYER2 = 2; 
+    
+
+    static int[][] board = new int[SIZE][SIZE];
+    
+   
+    public static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+        playGame(); 
+    }
+
+    // Method to play the game
+    static void playGame() {
+        int currentPlayer = PLAYER1; // Start with Player 1
+        boolean gameWon = false;
+
+        // Loop until someone wins or the board is full
+        while (!gameWon && !isBoardFull()) {
+            printBoard();
+            System.out.printf("Player %d's turn.\n", currentPlayer);
+            int[] move = getValidMove(); // Get a valid move
+
+            
+            board[move[0]][move[1]] = currentPlayer;
+            // Check if the current player has won
+            gameWon = checkWin(move[0], move[1]);
+
+            // Switch players
+            currentPlayer = (currentPlayer == PLAYER1) ? PLAYER2 : PLAYER1;
+        }
+
+        // Print the final board
+        printBoard();
+      
+        if (gameWon) {
+            System.out.printf("Player %d wins!\n", (currentPlayer == PLAYER1) ? PLAYER2 : PLAYER1);
+        } else {
+            System.out.println("The game is a draw!");
+        }
+    }
+
+    // Method to print the board
+    static void printBoard() {
+        System.out.print("  ");
+        for (int i = 0; i < SIZE; i++) {
+            System.out.print(i + " ");
+        }
+        System.out.println();
+        for (int i = 0; i < SIZE; i++) {
+            System.out.print(i + "| ");
+            for (int j = 0; j < SIZE; j++) {
+                System.out.print(board[i][j] + " ");
+            }
+            System.out.println();
+        }
+        System.out.println();
+    }
+
+    // Method to get a valid move from the player
+    static int[] getValidMove() {
+        int row, col;
+
+        // Loop until a valid move is entered
+        while (true) {
+            System.out.print("Enter row and column (e.g., 0 1): ");
+            row = sc.nextInt();
+            col = sc.nextInt();
+
+            
+            if (isValidMove(row, col)) {
+                return new int[]{row, col};
+            } else {
+                System.out.println("Invalid move. Try again.");
+            }
+        }
+    }
+
+  
+    static boolean isValidMove(int row, int col) {
+        return row >= 0 && row < SIZE && col >= 0 && col < SIZE && board[row][col] == EMPTY;
+    }
+
+   
+    static boolean isBoardFull() {
+        for (int i = 0; i < SIZE; i++) {
+            for (int j = 0; j < SIZE; j++) {
+                if (board[i][j] == EMPTY) {
+                    return false;
+                }
+            }
+        }
+        return true; // No empty spaces left
+    }
+
+   
+    static boolean checkWin(int row, int col) {
+        return checkDirection(row, col, 1, 0) || // Check horizontal
+               checkDirection(row, col, 0, 1) || // Check vertical
+               checkDirection(row, col, 1, 1) || // Check diagonal \
+               checkDirection(row, col, 1, -1);   // Check diagonal /
+    }
+
+    // Method to check in a specific direction
+    static boolean checkDirection(int row, int col, int rowDelta, int colDelta) {
+        int count = 1; 
+
+        
+        count += countStones(row, col, rowDelta, colDelta);
+      
+        count += countStones(row, col, -rowDelta, -colDelta);
+
+        return count >= WINNING_COUNT; // Check if we have enough in a row
+    }
+
+    // Count the number of stones in a direction
+    static int countStones(int row, int col, int rowDelta, int colDelta) {
+        int count = 0;
+        int player = board[row][col]; 
+
+        while (true) {
+            row += rowDelta; 
+            col += colDelta; 
+
+            // Check if we are still in bounds and the piece matches
+            if (row < 0 || row >= SIZE || col < 0 || col >= SIZE || board[row][col] != player) {
+                break; 
+            }
+            count++; 
+        }
+        return count;
+    }
+}
